@@ -7,7 +7,7 @@ and docs. Do not add one.
 ## Workflows
 
 - `.github/workflows/bun-pr-checks.yml` — reusable PR checks for bun projects:
-  `bun run lint`, `bun test` and `bun audit` as parallel jobs.
+  `bun run lint`, `bun test`, `bun run typecheck` and `bun audit` as parallel jobs.
   Consumed via `uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main`
 - `.github/workflows/release-gh-pages.yml` — reusable release pipeline for bun:
   release-please, then deploys `dist/` to GitHub Pages.
@@ -23,11 +23,16 @@ alongside these.
 
 - Consumers are bun projects: `bun install --frozen-lockfile`, `bun run lint`,
   `bun test`, `bun run build` → `dist/`.
-- Keep workflows minimal — no extra steps beyond lint/test/audit (PR) and
+- Keep workflows minimal — no extra steps beyond lint/test/typecheck/audit (PR) and
   checks/release-please/deploy (main).
-- Git: work on `main`. End commit messages with:
-  `Co-Authored-By: Claude Code <noreply@anthropic.com>`
+- Git: work on a descriptive branch (e.g., `feat/short-description`) for new changes; open a PR to trigger branch-based CI checks. Once checks pass and the PR is approved, merge to `main` to trigger release and deploy pipelines.
+- Git workflow: default branch `main`.
 
 ## Git workflow
 
 - Default branch `main`.
+- New work on a branch (`feat/<name>`, `fix/<name>`, `chore/<name>`).
+- Open a PR; CI runs checks on the branch.
+- Merge to `main` to trigger release-please + deploy.
+- Commit messages: `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
+- PR descriptions: `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
