@@ -12,15 +12,15 @@ name: Bun PR Checks
 
 on:
   workflow_call:
+    inputs:
+      directory:
+        description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
+        required: false
+        type: string
+        default: '.'
 
 permissions:
   contents: read
-
-inputs:
-  directory:
-    description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
-    required: false
-    default: '.'
 
 jobs:
   lint:

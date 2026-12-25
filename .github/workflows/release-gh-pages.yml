@@ -12,6 +12,12 @@ name: Release GH Pages
 
 on:
   workflow_call:
+    inputs:
+      directory:
+        description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
+        required: false
+        type: string
+        default: "."
     outputs:
       release_created:
         description: Whether release-please created a release
@@ -23,12 +29,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-
-inputs:
-  directory:
-    description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
-    required: false
-    default: "."
 
 jobs:
   release-please:
