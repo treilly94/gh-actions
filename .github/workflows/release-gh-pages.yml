@@ -1,4 +1,4 @@
-name: Release
+name: Release GH Pages
 
 # Reusable release pipeline for bun projects deploying to GitHub Pages.
 # On push to main: PR checks → release-please → deploy.

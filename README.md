@@ -12,7 +12,7 @@ languages over time. First workflow extracted from the CI/CD pipeline in
 | Workflow | File | Languages | What it does |
 | --- | --- | --- | --- |
 | Bun PR Checks | `.github/workflows/bun-pr-checks.yml` | bun | Runs `bun run lint`, `bun test` and `bun audit` as three parallel jobs on every pull request |
-| Release | `.github/workflows/release.yml` | bun | On `main`: PR checks → release-please → deploy to GitHub Pages |
+| Release | `.github/workflows/release-gh-pages.yml` | bun | On `main`: release-please → deploy to GitHub Pages |
 
 More language workflows will be added alongside these (one file per language stack).
 
@@ -38,11 +38,10 @@ jobs:
       directory: . # optional: path to the bun project within a monorepo
 ```
 
-### Release + deploy — `release.yml`
+### Release + deploy — `release-gh-pages.yml`
 
-On push to `main`: first re-runs the PR checks via the reusable workflow,
-then release-please creates a GitHub release (from conventional commits on `main`),
-and finally deploys the released tag to GitHub Pages.
+On push to `main`: release-please creates a GitHub release (from conventional
+commits on `main`), then the released tag is deployed to GitHub Pages.
 
 ```yaml
 # .github/workflows/release.yml
@@ -61,7 +60,7 @@ permissions:
 
 jobs:
   release:
-    uses: treilly94/gh-actions/.github/workflows/release.yml@main
+    uses: treilly94/gh-actions/.github/workflows/release-gh-pages.yml@main
     with:
       directory: . # optional: path to the bun project within a monorepo
 ```
