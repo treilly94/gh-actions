@@ -11,14 +11,14 @@ languages over time. First workflow extracted from the CI/CD pipeline in
 
 | Workflow | File | Languages | What it does |
 | --- | --- | --- | --- |
-| Bun PR | `.github/workflows/bun-pr.yml` | bun | Runs `bun run lint`, `bun test` and `bun audit` as three parallel jobs on every pull request |
+| Bun PR Checks | `.github/workflows/bun-pr-checks.yml` | bun | Runs `bun run lint`, `bun test` and `bun audit` as three parallel jobs on every pull request |
 | Release | `.github/workflows/release.yml` | bun | On `main`: PR checks → release-please → deploy to GitHub Pages |
 
 More language workflows will be added alongside these (one file per language stack).
 
 ## Usage
 
-### PR checks — `bun-pr.yml`
+### PR checks — `bun-pr-checks.yml`
 
 A reusable PR pipeline that runs `bun run lint`, `bun test` and `bun audit` in parallel.
 Consume from another repository with:
@@ -33,7 +33,9 @@ on:
 
 jobs:
   checks:
-    uses: treilly94/gh-actions/.github/workflows/bun-pr.yml@main
+    uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main
+    with:
+      directory: . # optional: path to the bun project within a monorepo
 ```
 
 ### Release + deploy — `release.yml`
@@ -60,6 +62,8 @@ permissions:
 jobs:
   release:
     uses: treilly94/gh-actions/.github/workflows/release.yml@main
+    with:
+      directory: . # optional: path to the bun project within a monorepo
 ```
 
 ## Assumptions (bun workflows)

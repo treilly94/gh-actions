@@ -1,0 +1,72 @@
+name: Bun PR Checks
+
+# Reusable PR pipeline for bun projects: lint, unit tests and bun audit,
+# each as its own job so all three run in parallel.
+#
+# Consume from another repository with:
+#   jobs:
+#     checks:
+#       uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main
+#       with:
+#         directory: .
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+inputs:
+  directory:
+    description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
+    required: false
+    default: '.'
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.directory }}
+
+      - run: bun run lint
+        working-directory: ${{ inputs.directory }}
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.directory }}
+
+      - run: bun test
+        working-directory: ${{ inputs.directory }}
+
+  audit:
+    name: Bun audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.directory }}
+
+      - run: bun audit
+        working-directory: ${{ inputs.directory }}

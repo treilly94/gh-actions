@@ -6,14 +6,16 @@ and docs. Do not add one.
 
 ## Workflows
 
-- `.github/workflows/bun-pr.yml` — reusable PR checks for bun projects:
+- `.github/workflows/bun-pr-checks.yml` — reusable PR checks for bun projects:
   `bun run lint`, `bun test` and `bun audit` as parallel jobs.
-  Consumed via `uses: treilly94/gh-actions/.github/workflows/bun-pr.yml@main`
+  Consumed via `uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main`
 - `.github/workflows/release.yml` — reusable release pipeline for bun:
-  calls bun-pr, then release-please, then deploys `dist/` to GitHub Pages.
+  calls bun-pr-checks, then release-please, then deploys `dist/` to GitHub Pages.
   Consumed via `uses: treilly94/gh-actions/.github/workflows/release.yml@main`
 
 Both are `on: workflow_call` only; they never run on this repo itself.
+Both take an optional `directory` input (default `.`) so they work in
+monorepos — commands run with `working-directory` set to it.
 Additional language workflows (one file per language stack) will be added
 alongside these.
 

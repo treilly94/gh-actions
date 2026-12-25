@@ -1,8 +1,7 @@
 name: Release
 
 # Reusable release pipeline for bun projects deploying to GitHub Pages.
-# On push to main: PR checks -> release-please -> deploy.
-#
+# On push to main: PR checks → release-please → deploy.
 # Consume from another repository with:
 #   jobs:
 #     release:
@@ -25,9 +24,17 @@ permissions:
   contents: write
   pull-requests: write
 
+inputs:
+  directory:
+    description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
+    required: false
+    default: '.'
+
 jobs:
   checks:
-    uses: ./.github/workflows/bun-pr.yml
+    uses: ./.github/workflows/bun-pr-checks.yml
+    with:
+      directory: ${{ inputs.directory }}
 
   release-please:
     needs: checks
@@ -36,12 +43,14 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - id: release
         name: Release Please
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5.0.4
         with:
           release-type: node
+          config-file: .release-please-manifest.json
 
   deploy:
     needs: release-please
@@ -52,19 +61,28 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
-      - uses: oven-sh/setup-bun@v1
+
+      - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: latest
+
       - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.directory }}
+
       - run: bun run build
+        working-directory: ${{ inputs.directory }}
+
       - name: Add SPA 404 fallback
         run: cp dist/index.html dist/404.html
+        working-directory: ${{ inputs.directory }}
+
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
-          path: ./dist
+          path: ${{ inputs.directory }}/dist
+
       - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1
