@@ -1,7 +1,7 @@
 name: Bun PR Checks
 
-# Reusable PR pipeline for bun projects: lint, unit tests and bun audit,
-# each as its own job so all three run in parallel.
+# Reusable PR pipeline for bun projects: lint, unit tests, typecheck and
+# bun audit, each as its own job so all run in parallel.
 #
 # Consume from another repository with:
 #   jobs:
@@ -53,6 +53,22 @@ jobs:
         working-directory: ${{ inputs.directory }}
 
       - run: bun test
+        working-directory: ${{ inputs.directory }}
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.directory }}
+
+      - run: bun run typecheck
         working-directory: ${{ inputs.directory }}
 
   audit:
