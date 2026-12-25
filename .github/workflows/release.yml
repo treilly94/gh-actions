@@ -1,0 +1,70 @@
+name: Release
+
+# Reusable release pipeline for bun projects deploying to GitHub Pages.
+# On push to main: PR checks -> release-please -> deploy.
+#
+# Consume from another repository with:
+#   jobs:
+#     release:
+#       uses: treilly94/gh-actions/.github/workflows/release.yml@main
+#
+# The calling workflow must grant the permissions listed in the README
+# (contents/pull-requests write for release-please, pages/id-token for deploy).
+
+on:
+  workflow_call:
+    outputs:
+      release_created:
+        description: Whether release-please created a release
+        value: ${{ jobs.release-please.outputs.release_created }}
+      tag_name:
+        description: Tag of the release that was created
+        value: ${{ jobs.release-please.outputs.tag_name }}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  checks:
+    uses: ./.github/workflows/bun-pr.yml
+
+  release-please:
+    needs: checks
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: release
+        name: Release Please
+        uses: googleapis/release-please-action@v4
+        with:
+          release-type: node
+
+  deploy:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Add SPA 404 fallback
+        run: cp dist/index.html dist/404.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v5
