@@ -1,17 +1,21 @@
 # CLAUDE.md
 
-Pure-YAML library repo: reusable GitHub Actions workflows for bun projects. No
-application code, no toolchain (no package.json, no Biome/Vitest config) — just
-workflow files and docs. Do not add one.
+Multi-language reusable GitHub Actions workflows library. No application code,
+no toolchain (no package.json, no linter/test config) — just workflow files
+and docs. Do not add one.
 
 ## Workflows
 
-- `.github/workflows/bun-pr.yml` — reusable PR checks (lint, unit tests,
-  `bun audit`) as parallel jobs; consumed via `uses: treilly94/gh-actions/.github/workflows/bun-pr.yml@main`
-- `.github/workflows/release.yml` — reusable release pipeline: calls bun-pr,
-  then release-please, then deploys `dist/` to GitHub Pages
+- `.github/workflows/bun-pr.yml` — reusable PR checks for bun projects:
+  `bun run lint`, `bun test` and `bun audit` as parallel jobs.
+  Consumed via `uses: treilly94/gh-actions/.github/workflows/bun-pr.yml@main`
+- `.github/workflows/release.yml` — reusable release pipeline for bun:
+  calls bun-pr, then release-please, then deploys `dist/` to GitHub Pages.
+  Consumed via `uses: treilly94/gh-actions/.github/workflows/release.yml@main`
 
 Both are `on: workflow_call` only; they never run on this repo itself.
+Additional language workflows (one file per language stack) will be added
+alongside these.
 
 ## Conventions
 

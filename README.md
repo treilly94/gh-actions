@@ -1,6 +1,7 @@
 # gh-actions
 
-Reusable GitHub Actions workflows for bun projects, extracted from the CI/CD pipelines in
+Reusable GitHub Actions workflows, starting with bun and expanding to other
+languages over time. First workflow extracted from the CI/CD pipeline in
 [drum-app](https://github.com/treilly94/drum-app).
 
 ![License](https://img.shields.io/badge/license-GPL-3.0-blue.svg)
@@ -8,10 +9,12 @@ Reusable GitHub Actions workflows for bun projects, extracted from the CI/CD pip
 
 ## Workflows
 
-| Workflow | File | What it does |
-| --- | --- | --- |
-| Bun PR | `.github/workflows/bun-pr.yml` | Runs `bun run lint`, `bun test` and `bun audit` as three parallel jobs on every pull request |
-| Release | `.github/workflows/release.yml` | On `main`: PR checks → release-please → deploy to GitHub Pages |
+| Workflow | File | Languages | What it does |
+| --- | --- | --- | --- |
+| Bun PR | `.github/workflows/bun-pr.yml` | bun | Runs `bun run lint`, `bun test` and `bun audit` as three parallel jobs on every pull request |
+| Release | `.github/workflows/release.yml` | bun | On `main`: PR checks → release-please → deploy to GitHub Pages |
+
+More language workflows will be added alongside these (one file per language stack).
 
 ## Usage
 
@@ -59,7 +62,7 @@ jobs:
     uses: treilly94/gh-actions/.github/workflows/release.yml@main
 ```
 
-## Assumptions
+## Assumptions (bun workflows)
 
 - The consuming project is a bun project with a committed lockfile
   (`bun install --frozen-lockfile` works in CI)
