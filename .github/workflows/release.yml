@@ -28,16 +28,10 @@ inputs:
   directory:
     description: 'Directory (relative to repo root) containing the bun project, e.g. "src", "apps/web". Defaults to "."'
     required: false
-    default: '.'
+    default: "."
 
 jobs:
-  checks:
-    uses: ./.github/workflows/bun-pr-checks.yml
-    with:
-      directory: ${{ inputs.directory }}
-
   release-please:
-    needs: checks
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
