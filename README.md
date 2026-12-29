@@ -13,7 +13,9 @@ languages over time. First workflow extracted from the CI/CD pipeline in
 | --- | --- | --- | --- |
 | TypeScript PR Checks | `.github/workflows/pr-check-typescript.yml` | TypeScript | Runs `bun run lint`, `bun test`, `bun run typecheck` and `bun audit` as four parallel jobs on every pull request |
 | Python PR Checks | `.github/workflows/pr-check-python.yml` | Python | Runs `uv run ruff check`, `uv run ruff format --check`, `uv run pytest` and `uv run mypy` as four parallel jobs on every pull request |
-| Release | `.github/workflows/release-gh-pages.yml` | bun | On `main`: release-please → deploy to GitHub Pages |
+| Release | `.github/workflows/release.yml` | bun/node | On `main`: release-please creates a GitHub release + tag from conventional commits |
+| Deploy GH Pages | `.github/workflows/deploy-gh-pages.yml` | bun | Deploys `dist/` to GitHub Pages from a released tag |
+| Deploy Fly.io | `.github/workflows/deploy-fly.yml` | any | Deploys a released tag to Fly.io (needs `FLY_API_TOKEN` secret) |
 
 More language workflows will be added alongside these (one file per language stack).
 
@@ -59,10 +61,11 @@ jobs:
       directory: . # optional: path to the Python project within a monorepo
 ```
 
-### Release + deploy — `release-gh-pages.yml`
+### Release — `release.yml`
 
 On push to `main`: release-please creates a GitHub release (from conventional
-commits on `main`), then the released tag is deployed to GitHub Pages.
+commits on `main`) and a tag. Exposes `release_created` and `tag_name` outputs
+for a deploy pipeline to consume.
 
 ```yaml
 # .github/workflows/release.yml
@@ -76,27 +79,94 @@ on:
 permissions:
   contents: write
   pull-requests: write
+
+jobs:
+  release:
+    uses: treilly94/gh-actions/.github/workflows/release.yml@main
+    with:
+      directory: . # optional: path to the project within a monorepo
+```
+
+## Deploy GH Pages — `deploy-gh-pages.yml`
+
+On a tag push: deploys the released tag's `dist/` to GitHub Pages. The tag push
+itself is the signal that release-please already created a release on `main`, so
+the deploy job checks the tag out directly — no need to re-run release-please.
+
+```yaml
+# .github/workflows/deploy.yml
+name: Deploy GH Pages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to deploy (manual runs only)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
   pages: write
   id-token: write
 
 jobs:
-  release:
-    uses: treilly94/gh-actions/.github/workflows/release-gh-pages.yml@main
+  deploy:
+    uses: treilly94/gh-actions/.github/workflows/deploy-gh-pages.yml@main
     with:
-      directory: . # optional: path to the bun project within a monorepo
+      tag: ${{ github.event.inputs.tag || github.ref }}
+      directory: .
 ```
 
-## Assumptions (bun workflows)
+## Deploy Fly.io — `deploy-fly.yml`
+
+On a tag push: deploys the released tag to Fly.io using `flyctl deploy`.
+Needs the `FLY_API_TOKEN` secret in the consuming repository
+(create one with `fly tokens create deploy`).
+
+```yaml
+# .github/workflows/deploy.yml
+name: Deploy Fly.io
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to deploy (manual runs only)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: treilly94/gh-actions/.github/workflows/deploy-fly.yml@main
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref }}
+      directory: .
+```
+
+A repo that wants both targets can have two thin deploy workflows (one for GH
+Pages, one for Fly.io), each triggered by the same tag push.
+
+## Assumptions
 
 - The consuming project is a bun project with a committed lockfile
-  (`bun install --frozen-lockfile` works in CI)
-- The project provides a `lint` script (typically `bun run lint`) and test
-  suite runnable with `bun test`
+  (`bun install --frozen-lockfile` works in CI) — applies to the bun PR check
+  and GH Pages deploy workflows.
 - The project builds with `bun run build` and publishes output to `dist/`
-- GitHub Pages is enabled with **Source: GitHub Actions**
+  (GH Pages deploy only).
+- GitHub Pages is enabled with **Source: GitHub Actions** (GH Pages deploy only).
+- Fly.io deploy needs a `fly.toml` in the project and an `FLY_API_TOKEN`
+  secret (create one with `fly tokens create deploy`) in the consuming repo.
 - The repository setting
   **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to
-  create and approve pull requests** is enabled (release-please opens its own PR)
+  create and approve pull requests** is enabled (release-please opens its own PR).
 
 ## Licence
 

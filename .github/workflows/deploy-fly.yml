@@ -1,0 +1,51 @@
+name: Deploy Fly.io
+
+# Reusable deploy pipeline: deploy a project to Fly.io.
+# Triggered on a tag push (via a thin consumer workflow) after release-please
+# created a release. Checks out the released tag and runs flyctl deploy.
+#
+# Consume from another repository with:
+#   jobs:
+#     deploy:
+#       needs: release
+#       uses: treilly94/gh-actions/.github/workflows/deploy-fly.yml@main
+#       with:
+#         tag: ${{ needs.release.outputs.tag_name }}
+#         directory: . # optional: path to the project within a monorepo
+#
+# Requires the FLY_API_TOKEN secret in the consuming repository
+# (create one with `fly tokens create deploy`).
+# The calling workflow must grant contents: read.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Git tag to deploy. Required.'
+        required: true
+        type: string
+      directory:
+        description: 'Directory (relative to repo root) containing the project. Defaults to "."'
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Set up Fly.io
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        run: flyctl deploy
+        working-directory: ${{ inputs.directory }}
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
