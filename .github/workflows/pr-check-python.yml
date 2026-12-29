@@ -6,7 +6,7 @@ name: UV PR Checks
 # Consume from another repository with:
 #   jobs:
 #     checks:
-#       uses: treilly94/gh-actions/.github/workflows/uv-pr-checks.yml@main
+#       uses: treilly94/gh-actions/.github/workflows/pr-check-python.yml@main
 #       with:
 #         directory: .
 

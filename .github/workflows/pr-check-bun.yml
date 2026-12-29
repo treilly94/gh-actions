@@ -6,7 +6,7 @@ name: Bun PR Checks
 # Consume from another repository with:
 #   jobs:
 #     checks:
-#       uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main
+#       uses: treilly94/gh-actions/.github/workflows/pr-check-bun.yml@main
 #       with:
 #         directory: .
 
