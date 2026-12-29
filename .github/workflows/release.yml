@@ -2,27 +2,36 @@ name: Release
 
 # Reusable release pipeline: release-please only.
 # On push to main (via a thin consumer workflow): creates a GitHub release
-# and tag from conventional commits. Exposes release_created and tag_name
-# outputs so a deploy pipeline can consume the tag.
+# and tag from conventional commits using a config-file-driven manifest.
+# Works for both monorepos (multiple packages in release-please-config.json)
+# and non-monorepos (single "." package).
 #
 # Consume from another repository with:
 #   jobs:
 #     release:
 #       uses: treilly94/gh-actions/.github/workflows/release.yml@main
 #       with:
-#         directory: . # optional: path to the project within a monorepo
+#         config-file: release-please-config.json   # optional, default below
+#         manifest-file: .release-please-manifest.json  # optional
 #
 # The calling workflow must grant contents: write and pull-requests: write
-# (release-please opens its own release PR).
+# (release-please opens its own release PR). Also enable
+# "Settings → Actions → General → Workflow permissions → Allow GitHub Actions
+# to create and approve pull requests" (release-please opens its own PR).
 
 on:
   workflow_call:
     inputs:
-      directory:
-        description: 'Directory (relative to repo root) containing the project. Defaults to "."'
+      config-file:
+        description: 'Path to the release-please config file, relative to repo root. Defaults to release-please-config.json'
         required: false
         type: string
-        default: "."
+        default: "release-please-config.json"
+      manifest-file:
+        description: 'Path to the release manifest file, relative to repo root. Defaults to .release-please-manifest.json'
+        required: false
+        type: string
+        default: ".release-please-manifest.json"
     outputs:
       release_created:
         description: Whether release-please created a release
@@ -34,19 +43,21 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
       - uses: actions/checkout@v7
 
-      - id: release
+      - id: rp
         name: Release Please
         uses: googleapis/release-please-action@v5.0.4
         with:
-          release-type: node
-          config-file: .release-please-manifest.json
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: ${{ inputs.config-file }}
+          manifest-file: ${{ inputs.manifest-file }}
