@@ -11,16 +11,17 @@ languages over time. First workflow extracted from the CI/CD pipeline in
 
 | Workflow | File | Languages | What it does |
 | --- | --- | --- | --- |
-| Bun PR Checks | `.github/workflows/bun-pr-checks.yml` | bun | Runs `bun run lint`, `bun test` and `bun audit` as three parallel jobs on every pull request |
+| TypeScript PR Checks | `.github/workflows/pr-check-typescript.yml` | TypeScript | Runs `bun run lint`, `bun test`, `bun run typecheck` and `bun audit` as four parallel jobs on every pull request |
+| Python PR Checks | `.github/workflows/pr-check-python.yml` | Python | Runs `uv run ruff check`, `uv run ruff format --check`, `uv run pytest` and `uv run mypy` as four parallel jobs on every pull request |
 | Release | `.github/workflows/release-gh-pages.yml` | bun | On `main`: release-please → deploy to GitHub Pages |
 
 More language workflows will be added alongside these (one file per language stack).
 
 ## Usage
 
-### PR checks — `bun-pr-checks.yml`
+### PR checks — `pr-check-typescript.yml`
 
-A reusable PR pipeline that runs `bun run lint`, `bun test` and `bun audit` in parallel.
+A reusable PR pipeline for TypeScript/bun projects that runs `bun run lint`, `bun test`, `bun run typecheck` and `bun audit` in parallel.
 Consume from another repository with:
 
 ```yaml
@@ -33,9 +34,29 @@ on:
 
 jobs:
   checks:
-    uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main
+    uses: treilly94/gh-actions/.github/workflows/pr-check-typescript.yml@main
     with:
-      directory: . # optional: path to the bun project within a monorepo
+      directory: . # optional: path to the TypeScript/bun project within a monorepo
+```
+
+### PR checks — `pr-check-python.yml`
+
+A reusable PR pipeline for Python projects that runs `uv run ruff check`, `uv run ruff format --check`, `uv run pytest` and `uv run mypy` in parallel.
+Consume from another repository with:
+
+```yaml
+# .github/workflows/pr-checks.yml
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    uses: treilly94/gh-actions/.github/workflows/pr-check-python.yml@main
+    with:
+      directory: . # optional: path to the Python project within a monorepo
 ```
 
 ### Release + deploy — `release-gh-pages.yml`

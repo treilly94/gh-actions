@@ -1,4 +1,4 @@
-name: Bun PR Checks
+name: TypeScript PR Checks
 
 # Reusable PR pipeline for bun projects: lint, unit tests, typecheck and
 # bun audit, each as its own job so all run in parallel.
@@ -6,7 +6,7 @@ name: Bun PR Checks
 # Consume from another repository with:
 #   jobs:
 #     checks:
-#       uses: treilly94/gh-actions/.github/workflows/bun-pr-checks.yml@main
+#       uses: treilly94/gh-actions/.github/workflows/pr-check-typescript.yml@main
 #       with:
 #         directory: .
 

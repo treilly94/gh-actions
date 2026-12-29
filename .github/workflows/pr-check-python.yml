@@ -1,4 +1,4 @@
-name: UV PR Checks
+name: Python PR Checks
 
 # Reusable PR pipeline for Python projects: lint (ruff), unit tests (pytest),
 # typecheck (mypy) and uv audit, each as its own job so all run in parallel.
@@ -6,7 +6,7 @@ name: UV PR Checks
 # Consume from another repository with:
 #   jobs:
 #     checks:
-#       uses: treilly94/gh-actions/.github/workflows/uv-pr-checks.yml@main
+#       uses: treilly94/gh-actions/.github/workflows/pr-check-python.yml@main
 #       with:
 #         directory: .
 
