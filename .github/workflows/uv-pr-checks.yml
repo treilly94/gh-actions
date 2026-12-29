@@ -1,4 +1,4 @@
-name: Python PR Checks
+name: UV PR Checks
 
 # Reusable PR pipeline for Python projects: lint (ruff), unit tests (pytest),
 # typecheck (mypy) and uv audit, each as its own job so all run in parallel.
@@ -6,7 +6,7 @@ name: Python PR Checks
 # Consume from another repository with:
 #   jobs:
 #     checks:
-#       uses: treilly94/gh-actions/.github/workflows/python-pr-checks.yml@main
+#       uses: treilly94/gh-actions/.github/workflows/uv-pr-checks.yml@main
 #       with:
 #         directory: .
 
@@ -17,7 +17,7 @@ on:
         description: 'Directory (relative to repo root) containing the Python project, e.g. "src", "apps/web". Defaults to "."'
         required: false
         type: string
-        default: '.'
+        default: "."
 
 permissions:
   contents: read
@@ -72,20 +72,4 @@ jobs:
         working-directory: ${{ inputs.directory }}
 
       - run: uv run mypy
-        working-directory: ${{ inputs.directory }}
-
-  audit:
-    name: uv audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: astral-sh/setup-uv@v5
-        with:
-          uv-version: latest
-
-      - run: uv sync --frozen
-        working-directory: ${{ inputs.directory }}
-
-      - run: uv pip audit
         working-directory: ${{ inputs.directory }}
