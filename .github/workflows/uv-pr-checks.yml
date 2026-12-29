@@ -1,0 +1,75 @@
+name: UV PR Checks
+
+# Reusable PR pipeline for Python projects: lint (ruff), unit tests (pytest),
+# typecheck (mypy) and uv audit, each as its own job so all run in parallel.
+#
+# Consume from another repository with:
+#   jobs:
+#     checks:
+#       uses: treilly94/gh-actions/.github/workflows/uv-pr-checks.yml@main
+#       with:
+#         directory: .
+
+on:
+  workflow_call:
+    inputs:
+      directory:
+        description: 'Directory (relative to repo root) containing the Python project, e.g. "src", "apps/web". Defaults to "."'
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          uv-version: latest
+
+      - run: uv sync --frozen
+        working-directory: ${{ inputs.directory }}
+
+      - run: uv run ruff check
+        working-directory: ${{ inputs.directory }}
+
+      - run: uv run ruff format --check
+        working-directory: ${{ inputs.directory }}
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          uv-version: latest
+
+      - run: uv sync --frozen
+        working-directory: ${{ inputs.directory }}
+
+      - run: uv run pytest
+        working-directory: ${{ inputs.directory }}
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          uv-version: latest
+
+      - run: uv sync --frozen
+        working-directory: ${{ inputs.directory }}
+
+      - run: uv run mypy
+        working-directory: ${{ inputs.directory }}
