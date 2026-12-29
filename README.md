@@ -19,6 +19,32 @@ languages over time. First workflow extracted from the CI/CD pipeline in
 
 More language workflows will be added alongside these (one file per language stack).
 
+## Adding to a project
+
+All workflows are `on: workflow_call` only — they never run on this repo. In the
+consuming repository, create thin wrapper workflow files under
+`.github/workflows/` that call these reusable workflows:
+
+```yaml
+# Release wrapper (push to main)
+jobs:
+  release:
+    uses: treilly94/gh-actions/.github/workflows/release.yml@main
+    with:
+      directory: . # optional: path to the project in a monorepo
+
+# Deploy wrapper (tag push)
+jobs:
+  deploy:
+    uses: treilly94/gh-actions/.github/workflows/deploy-gh-pages.yml@main
+    with:
+      tag: ${{ github.ref }}
+      directory: .
+```
+
+See the Usage sections below for complete wrapper examples, required
+permissions, and secrets for each pipeline.
+
 ## Usage
 
 ### PR checks — `pr-check-typescript.yml`
