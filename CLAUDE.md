@@ -6,9 +6,9 @@ and docs. Do not add one.
 
 ## Workflows
 
-- `.github/workflows/pr-check-bun.yml` — reusable PR checks for bun projects:
+- `.github/workflows/pr-check-typescript.yml` — reusable PR checks for TypeScript/bun projects:
   `bun run lint`, `bun test`, `bun run typecheck` and `bun audit` as parallel jobs.
-  Consumed via `uses: treilly94/gh-actions/.github/workflows/pr-check-bun.yml@main`
+  Consumed via `uses: treilly94/gh-actions/.github/workflows/pr-check-typescript.yml@main`
 - `.github/workflows/pr-check-python.yml` — reusable PR checks for Python projects:
   `uv run ruff check`, `uv run ruff format --check`, `uv run pytest` and `uv run mypy` as parallel jobs.
   Consumed via `uses: treilly94/gh-actions/.github/workflows/pr-check-python.yml@main`
