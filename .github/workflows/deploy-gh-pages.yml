@@ -1,0 +1,65 @@
+name: Deploy GH Pages
+
+# Reusable deploy pipeline: deploy a bun project's dist/ to GitHub Pages.
+# Triggered on a tag push (via a thin consumer workflow) after release-please
+# created a release. Checks out the released tag, builds, and deploys dist/.
+#
+# Consume from another repository with:
+#   jobs:
+#     deploy:
+#       needs: release
+#       uses: treilly94/gh-actions/.github/workflows/deploy-gh-pages.yml@main
+#       with:
+#         tag: ${{ needs.release.outputs.tag_name }}
+#         directory: . # optional: path to the bun project within a monorepo
+#
+# The calling workflow must grant contents: read, pages: write and id-token: write.
+# GitHub Pages must be enabled with Source: GitHub Actions.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Git tag to deploy. Required.'
+        required: true
+        type: string
+      directory:
+        description: 'Directory (relative to repo root) containing the bun project. Defaults to "."'
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.directory }}
+
+      - run: bun run build
+        working-directory: ${{ inputs.directory }}
+
+      - name: Add SPA 404 fallback
+        run: cp dist/index.html dist/404.html
+        working-directory: ${{ inputs.directory }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: ${{ inputs.directory }}/dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v5.0.1
